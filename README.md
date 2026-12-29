@@ -1,16 +1,41 @@
-## Hi there 👋
+![Hi, I'm Rick · 十盏指示灯依次亮起，一只系红围巾的鹈鹕骑着自行车经过海边的灯塔。](./coast.svg)
 
-<!--
-**rickcheng600-droid/rickcheng600-droid** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+我是 **Rick**。最近在画两种线，一种是 **电路板上的走线**，另一种是 **鹈鹕骑车经过的海岸线**。
 
-Here are some ideas to get you started:
+我把实验台上的流水灯也搬到了海边。左边的灯从 `Q0` 依次亮到 `Q9`，再回到 `Q0`，右边的鹈鹕刚好蹬完一圈。
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 最近在折腾什么
+
+**Wi-Fi 连接器 · 四层 PCB**  
+我用 `Altium Designer 20` 练习布局、差分布线和 DRC 检查。焊盘之间明明有缝，为什么线走不过去？我会先把线宽和两侧的最小间距加起来，跟焊盘间的净距比一比。
+
+**十路流水灯 · 555 × CD4017**  
+555 负责打拍子，CD4017 每收到一个时钟脉冲，就让下一盏 LED 亮起来。转动电位器，灯光就能从慢走变成小跑。
+
+**海风骑行记 · SVG 动画**  
+让鹈鹕骑得像模像样，最难的是让脚蹼一直踩住踏板。我的做法是先算出踏板的位置，再反推腿该怎么弯。仔细看，车篮里的花也在迎风晃。
+
+<details>
+<summary><strong>猜一猜，鹈鹕蹬了半圈，亮的是第几盏灯？</strong></summary>
+
+**第六盏，也就是 `Q5`。** 从 `Q0` 开始，每隔 160 毫秒换一盏灯。到了第 800 毫秒，曲柄转过 180°，前五盏灯也刚好轮了一遍。
+
+用 JavaScript 表示这个节拍，只需要一个时间变量。
+
+```js
+function ride(ms) {
+  const t = ms % 1600
+  return {
+    led: 'Q' + Math.floor(t / 160),
+    degrees: t / 1600 * 360
+  }
+}
+
+ride(800) // { led: 'Q5', degrees: 180 }
+```
+
+</details>
+
+---
+
+[放大看《海风骑行记》](./coast.svg)　·　[我的仓库 ↗](https://github.com/rickcheng600-droid?tab=repositories)
