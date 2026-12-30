@@ -1,0 +1,16 @@
+{
+  "name": "tanklab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline, bilingual PID tank level experiment",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/examples.mjs",
+    "test": "node scripts/check.mjs",
+    "test:browser": "node scripts/browser.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}
