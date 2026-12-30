@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<!-- INSERT_LICENSE -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Explore how a sampled rising-edge detector sees a 555 oscillator and compare it with a ten-step CD4017 counter.">
+<title>PulseBench · 555 / CD4017</title>
+<style>
+/* INSERT_CSS */
+</style>
+</head>
+<body>
+<header class="wrap topbar">
+  <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0c303e"/><path d="M5 26h6V13h8v13h8V13h7" stroke="#77f3c8" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="34" cy="13" r="3" fill="#ffae63"/></svg>PulseBench <small>v<span id="version"></span></small></div>
+  <button id="lang" lang="zh-CN">中文</button>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><p class="eyebrow">NE555 &nbsp; / &nbsp; CD4017 &nbsp; / &nbsp; PLC</p>
+      <h1 data-t="title">Can your scan catch every pulse?</h1>
+      <p data-t="intro">Compare ten clock edges with the transitions a PLC sees when it samples once per scan.</p>
+    </div>
+    <div class="actions"><button id="reset" data-t="reset">Reset</button>
+      <button class="solid" id="export"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7l4 4 4-4M2 12v3h14v-3" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round"/></svg><span data-t="export">Export CSV</span></button></div>
+  </div>
+  <noscript>Enable JavaScript to run the calculator. 请启用 JavaScript。</noscript>
+  <div class="workspace">
+    <aside class="panel settings" id="settings">
+      <h2 data-t="circuit">Timing components</h2>
+      <div class="components">
+        <label>R<sub>A</sub><span class="field"><input id="raK" type="number" inputmode="decimal" value="2.2" min="1" max="1000" step="any" required><small>kΩ</small></span></label>
+        <label>R<sub>B</sub><span class="field"><input id="rbK" type="number" inputmode="decimal" value="10" min="1" max="1000" step="any" required><small>kΩ</small></span></label>
+        <label>C<span class="field"><input id="cUf" type="number" inputmode="decimal" value="10" min="0.001" max="1000" step="any" required><small>µF</small></span></label>
+      </div>
+      <div class="pair">
+        <label><span data-t="resTol">R tolerance</span><select id="rTolPct"><option value="0">0%</option><option value="1">±1%</option><option value="5" selected>±5%</option><option value="10">±10%</option></select></label>
+        <label><span data-t="capTol">C tolerance</span><select id="cTolPct"><option value="0">0%</option><option value="5">±5%</option><option value="10">±10%</option><option value="20" selected>±20%</option></select></label>
+      </div>
+      <hr>
+      <h2 data-t="scan">PLC sampling</h2>
+      <div class="pair">
+        <label><span data-t="period">Scan interval</span><span class="field"><input id="scanMs" type="number" min="0.01" max="10000" value="100" inputmode="decimal" step="any" required><small>ms</small></span></label>
+        <label><span data-t="phase">First offset</span><span class="field"><input id="phasePct" type="number" min="0" max="99" value="0" inputmode="decimal" step="any" required><small>%</small></span></label>
+      </div>
+      <div class="presets" id="presets"><button data-scan="10">10 ms</button><button data-scan="80">80 ms</button><button data-scan="100">100 ms</button><button data-scan="154">154 ms</button></div>
+      <p class="note" data-t="phaseHint">Offset is a percentage of one scan. Try 80 ms, then change the offset from 0% to 25%.</p>
+      <a href="#signals" class="jump" data-t="goto">View signals ↓</a>
+      <p id="inputError" role="alert" hidden></p>
+      <hr>
+      <h2 data-t="finder">Match a loop time</h2>
+      <label><span data-t="target">Target for ten steps</span><span class="field"><input id="targetSec" type="number" value="1.6" min="0.001" max="100000" step="any" inputmode="decimal" required><small>s</small></span></label>
+      <p id="choice" class="note" aria-live="polite"></p>
+      <button class="apply" id="apply"></button>
+    </aside>
+    <div class="observations" id="signals">
+      <section class="scope">
+        <div class="row"><h2 data-t="scope">Clock &amp; input samples</h2><span class="mark" data-t="ideal">IDEAL MODEL</span></div>
+        <div class="metrics">
+          <div><small data-t="frequency">Clock</small><strong id="freq">—</strong></div>
+          <div><small data-t="duty">High duty</small><strong id="duty">—</strong></div>
+          <div><small data-t="step">One step</small><strong id="step">—</strong></div>
+          <div><small data-t="loop">Full loop</small><strong id="loop">—</strong></div>
+        </div>
+        <svg class="plot" viewBox="0 0 820 184" preserveAspectRatio="none" aria-hidden="true">
+          <defs><pattern id="grid" width="41" height="23" patternUnits="userSpaceOnUse"><path d="M41 0H0V23" stroke="#295466" stroke-width="1.3" fill="none"/></pattern></defs>
+          <rect width="820" height="184" fill="url(#grid)"/>
+          <rect id="focus" y="0" width="82" height="184" fill="#69ebc9" opacity=".10"/>
+          <path d="M0 92H820" stroke="#43707d" stroke-dasharray="5 5"/>
+          <path id="clock" stroke="#7aefc8" stroke-linejoin="round" stroke-width="2.4" vector-effect="non-scaling-stroke" fill="none"/>
+          <path id="charge" stroke="#fbb16c" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>
+          <g id="points"></g>
+        </svg>
+        <div class="legend"><span class="green" data-t="clock">555 output</span><span class="orange" data-t="cap">Capacitor voltage</span><span class="dot" id="sampleLegend"></span></div>
+        <div class="micro" id="durations"></div>
+        <div class="row counter"><h3 data-t="sequence">CD4017 outputs</h3><button id="play"></button></div>
+        <div id="leds" class="leds"></div>
+        <p id="detail" class="micro"></p>
+      </section>
+      <section class="panel results">
+        <div class="row"><h2 data-t="trace">Rising edges detected</h2><strong id="count" aria-live="polite">—</strong></div>
+        <div class="hits" id="hits"></div>
+        <p id="summary"></p>
+        <div class="margins"><div><small data-t="limits">Loop with tolerances</small><b id="bounds"></b></div><div><small data-t="min">Shortest LOW</small><b id="short"></b></div><div><small data-t="margin">Scan margin</small><b id="margin"></b></div></div>
+        <p class="note" id="hint"></p>
+      </section>
+    </div>
+  </div>
+  <details class="panel reference"><summary data-t="why">How the model works</summary>
+    <p data-t="explain"></p>
+    <p class="math">t<sub>H</sub> = ln(2) · (R<sub>A</sub> + R<sub>B</sub>) · C &nbsp; &nbsp; t<sub>L</sub> = ln(2) · R<sub>B</sub> · C &nbsp; &nbsp; T = t<sub>H</sub> + t<sub>L</sub></p>
+    <p data-t="limitsNote"></p>
+    <p><a href="https://www.ti.com/lit/ds/symlink/ne555.pdf">TI NE555</a> · <a href="https://www.ti.com/lit/ds/symlink/cd4017b.pdf">TI CD4017B</a> · <a href="https://content.helpme-codesys.com/en/libs/Standard/3.5.17.0/Trigger/R_TRIG.html">CODESYS R_TRIG</a></p>
+  </details>
+</main>
+<footer class="wrap"><span data-t="footer">Ideal timing only. No physical inputs or outputs.</span>
+  <a href="https://github.com/rickcheng600-droid/rickcheng600-droid/tree/main/pulsebench">GitHub ↗</a>
+</footer>
+<script>
+/* INSERT_MODEL */
+</script>
+<script>
+/* INSERT_UI */
+</script>
+</body>
+</html>

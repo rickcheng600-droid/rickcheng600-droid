@@ -1,0 +1,29 @@
+name: PulseBench trace comparison
+description: Compare one run with an independent simulation or measurement. 支持中文。
+title: "[Trace] "
+labels: ["documentation"]
+body:
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Evidence source / 数据来源
+      options:
+        - PLC simulator
+        - Independent timing model
+        - Bench measurement
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Conditions / 测试条件
+      description: Include instrument or simulator version, input source, units, task period, offset, filtering and initial state. Mark unknowns.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Trace and comparison / 记录与差异
+      description: Include PulseBench version, sample index, predicted and observed values. Redact personal and device identifiers.
+    validations:
+      required: true

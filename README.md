@@ -6,6 +6,12 @@ The pelican keeps time with my LED circuit. As the lights cycle from `Q0` throug
 
 <img src="./tools.svg" width="552" alt="Altium Designer 20, digital logic, SVG and JavaScript">
 
+## Automation lab · [PulseBench](https://github.com/rickcheng600-droid/rickcheng600-droid/tree/main/pulsebench)
+
+**My counter saw ten pulses. Why did the PLC see six?** I turned the clock from my LED project into a timing experiment. In the simulation, one pulse falls between scans. Three more merge with the preceding pulse because the PLC misses the LOW in between.
+
+[Try the offline tool](https://github.com/rickcheng600-droid/rickcheng600-droid/raw/refs/heads/main/pulsebench/pulsebench.html) · [Read the timing diagram](https://github.com/rickcheng600-droid/rickcheng600-droid/tree/main/pulsebench/examples) · [Help verify the PLC replay](https://github.com/rickcheng600-droid/rickcheng600-droid/issues/1)
+
 ## On my workbench
 
 **Four-layer Wi-Fi connector board**  
@@ -44,6 +50,9 @@ ride(800) // { led: 'Q5', degrees: 180 }
 我是 **Rick**。最近在画两种线，一种是 **电路板上的走线**，另一种是 **鹈鹕骑车经过的海岸线**。
 
 我把实验台上的流水灯也搬到了海边。左边的灯从 `Q0` 依次亮到 `Q9`，再回到 `Q0`，右边的鹈鹕刚好蹬完一圈。
+
+**[自动化实验 · PulseBench](https://github.com/rickcheng600-droid/rickcheng600-droid/blob/main/pulsebench/README.zh-CN.md)**  
+同一个 555 时钟，计数器走了 10 步，为什么 PLC 只记了 6 次？我把流水灯改成了一个采样实验。改变扫描周期和相位，点开每盏灯，就能看到哪次漏掉了高电平，哪次漏掉了中间的低电平。
 
 **Wi-Fi 连接器 · 四层 PCB**  
 我用 `Altium Designer 20` 练习布局、差分布线和 DRC 检查。焊盘之间明明有缝，为什么线走不过去？我会先把线宽和两侧的最小间距加起来，跟焊盘间的净距比一比。
