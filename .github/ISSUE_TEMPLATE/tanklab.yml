@@ -1,0 +1,36 @@
+name: TankLab experiment or bug
+description: Reproduce a level-control result or report a problem. 支持中文。
+title: "[TankLab] "
+body:
+  - type: dropdown
+    id: topic
+    attributes:
+      label: What did you test? / 反馈类型
+      options:
+        - Model or metric discrepancy
+        - Controls or display
+        - CSV or CLI
+        - Comparison with another simulation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TankLab version and browser or Node version / 版本与环境
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Reproduction steps / 复现步骤
+      description: Include a preset, both tunings, clamping, setpoint and drain change, or paste the CLI command.
+      placeholder: "Windup, t = 28 s, Kp = 4, Ki = 0.35/s, Kd = 3 s"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed values / 预期与实际结果
+      description: Give time, units and source. If available, include a few anonymized CSV rows.
+    validations:
+      required: true
