@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 282" id="process" role="img" aria-label="Tank with inlet pump and gravity drain / 进水泵、水箱与重力出水口">
+  <defs>
+    <linearGradient id="steel"><stop stop-color="#487785"/><stop offset=".15" stop-color="#a7d0d4"/><stop offset=".4" stop-color="#567e8b"/><stop offset=".85" stop-color="#275565"/><stop offset="1" stop-color="#71939d"/></linearGradient>
+    <linearGradient id="fluid" x2="0" y2="1"><stop stop-color="#3ddbbf"/><stop offset="1" stop-color="#087e8e"/></linearGradient>
+    <linearGradient id="glass"><stop stop-color="#dfffff" stop-opacity=".06"/><stop offset=".16" stop-color="#e3ffff" stop-opacity=".22"/><stop offset=".19" stop-color="#c3efff" stop-opacity=".06"/><stop offset=".78" stop-color="#08273a" stop-opacity=".1"/><stop offset="1" stop-color="#082237" stop-opacity=".34"/></linearGradient>
+    <clipPath id="interior"><path d="M76 69H210V213a67 10 0 0 1-134 0Z"/></clipPath>
+  </defs>
+  <ellipse cx="144" cy="241" rx="89" ry="8" fill="#061d28" opacity=".68"/>
+  <path d="M89 207v29h14v-28m80 0v28h14v-28" fill="url(#steel)"/>
+  <path d="M12 38H99q11 0 11 11v26M210 201H260q11 0 11 11v22" fill="none" stroke="#416675" stroke-width="12"/>
+  <path d="M12 35H99q14 0 14 14v21M210 198H260q14 0 14 14v22" fill="none" stroke="#95b8c0" stroke-width="2"/>
+  <path class="flow" id="flowIn" d="M12 38H99q11 0 11 11v26" fill="none" stroke="#73f5d1" stroke-width="3" stroke-dasharray="5 8"/>
+  <path class="flow" id="flowOut" d="M210 201H260q11 0 11 11v22" fill="none" stroke="#80d5ed" stroke-width="3" stroke-dasharray="5 8"/>
+  <path d="M29 58L39 38h14l10 20Z" fill="#6e9aa7"/>
+  <circle cx="46" cy="38" r="17" fill="#133945" stroke="#95c2c6" stroke-width="2.5"/>
+  <path d="M39 29L56 38 39 47Z" fill="#64edc4"/>
+  <path d="M74 68a69 11 0 0 1 138 0v145a69 11 0 0 1-138 0Z" fill="#143e4c" stroke="#719ea9" stroke-width="1.5"/>
+  <g clip-path="url(#interior)">
+    <path id="stream" d="M110 68V213" stroke="#54d9d1" stroke-width="5" opacity=".65"/>
+    <rect id="water" x="76" y="120" width="134" height="160" fill="url(#fluid)"/>
+    <ellipse id="surface" cx="143" cy="120" rx="67" ry="8" fill="#61eace" stroke="#b4fff3" stroke-width="1"/>
+    <path fill="url(#glass)" d="M76 66h134v166H76Z"/>
+  </g>
+  <path d="M74 205c0 15 138 15 138 0v7c0 15-138 15-138 0Z" fill="url(#steel)"/>
+  <ellipse cx="143" cy="68" rx="69" ry="11" fill="#789ca3" stroke="#c1d9dc" stroke-width="1.5"/>
+  <ellipse cx="143" cy="68" rx="63" ry="8" fill="#39606b"/>
+  <path d="M104 48h12v18h-12Z" fill="url(#steel)"/>
+  <rect x="99" y="58" width="22" height="6" rx="2" fill="url(#steel)"/>
+  <path d="M230 192l22 18v-18l-22 18Z" fill="#fab46a" stroke="#ffe0b3" stroke-width="1.5"/>
+  <path d="M241 201V182m-8 0h16" fill="none" stroke="#ffbe7d" stroke-width="3" stroke-linecap="round"/>
+  <rect x="189" y="79" width="11" height="126" rx="4" fill="#092b38" opacity=".72"/>
+  <path d="M192 83h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5" stroke="#e3f7f6" stroke-width="1.5"/>
+  <g id="spMarker">
+    <path d="M63 0H216" stroke="#fff4ce" stroke-dasharray="5 4" stroke-width="1.7"/>
+    <path d="M67 0L55 -6V6Z" fill="#fff4ce"/>
+    <text x="49" y="5" text-anchor="end" font-family="monospace" font-size="13" fill="#fff4ce">SP</text>
+  </g>
+  <g fill="#ceeaed" font-family="Arial,sans-serif" font-weight="600" font-size="14">
+    <text id="inflow" x="135" y="41"/>
+    <text id="drain" x="277" y="262" text-anchor="end"/>
+  </g>
+</svg>

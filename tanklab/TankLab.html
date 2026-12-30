@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+MIT License
+
+Copyright (c) 2026 Rick Cheng (rickcheng600-droid)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7f6">
+<title>TankLab · 水箱液位控制</title>
+<style>:root {
+  --paper: #f3f6f6;
+  --ink: #112f3a;
+  --muted: #536972;
+  --rule: #dce6e5;
+  --green: #006d5c;
+  --mint: #6aeac3;
+  --peach: #ffb377;
+  --mono: ui-monospace, Consolas, monospace;
+}
+* {box-sizing: border-box}
+html {scroll-padding-top: 12px}
+body {margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-variant-numeric: tabular-nums}
+h1,h2,p {margin: 0}
+h1 {letter-spacing: -.035em; font-size: clamp(28px,3vw,36px); line-height: 1.24}
+h2 {letter-spacing: -.015em; font-size: 18px; line-height: 1.4}
+a,.link {color: var(--green); text-underline-offset: 3px}
+a {font-weight: 640}
+button,input,select {min-width: 0; font: inherit; color: inherit; cursor: pointer}
+button,select {display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 14px; border: 1px solid #cddbd9; border-radius: 9px; background: white; font-size: 14px; font-weight: 600}
+button:enabled:hover,select:hover {filter: brightness(.95); border-color: var(--green)}
+:disabled,.inactive {opacity: .53; cursor: default}
+.inactive :disabled {opacity: 1}
+[hidden] {display: none!important}
+:focus-visible {outline: 3px solid #e08b3e; outline-offset: 3px}
+.wrap {width: min(1200px,95%); margin-inline: auto}
+header {border-bottom: 1px solid var(--rule); background: white}
+.bar,nav,.row,.brand,.intro,.scenarios,.keyline,.tabs,.switch,.legend,.legend span,.player,.events,footer {display: flex; align-items: center; justify-content: space-between; gap: 10px}
+.bar {padding-block: 15px}
+.brand {font-size: 24px; font-weight: 760; letter-spacing: -.045em}
+.brand small,.readout {font: 12px/1.45 var(--mono); color: var(--muted); letter-spacing: .01em}
+.solid,.scenarios [aria-pressed="true"] {background: var(--ink); color: white; border-color: var(--ink)}
+.intro {align-items: flex-end; padding: 25px 0 23px; gap: 14px; flex-wrap: wrap}
+#intro,.muted,footer {color: var(--muted)}
+#intro {margin-top: 6px}
+.scenarios {gap: 6px; flex-wrap: wrap}
+.layout {display: grid; grid-template-columns: 306px minmax(0,1fr); gap: 18px; align-items: start}
+.box,.monitor {padding: 22px 24px; border: 1px solid var(--rule); border-radius: 18px; background: white; min-width: 0; box-shadow: 0px 4px 14px #102e3a04}
+.link {min-height: 28px; padding: 0; background: transparent; border: 0; font-size: 13px}
+.link:enabled:hover {text-decoration: underline}
+.tabs {background: #eff4f3; gap: 2px; padding: 4px; border-radius: 10px; margin: 16px 0 20px}
+.tabs button {flex: 1; min-height: 32px; padding: 5px; border: 0; background: transparent; color: var(--muted)}
+.tabs [aria-pressed="true"] {background: white; color: var(--green); box-shadow: 0 1px 4px #102e3a20}
+.knob {margin: 14px 0}
+.keyline {font-size: 14px; font-weight: 620}
+.keyline small {font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 400}
+.keyline input {width: 73px; text-align: right; border: 1px solid #cedcd9; background: #f8faf9; border-radius: 7px; padding: 4px 8px; cursor: text; font-family: var(--mono); font-weight: 550; font-size: 15px; appearance: textfield}
+input[type="number"]::-webkit-inner-spin-button {appearance: none}
+input:invalid {background: #fff4e9; border-color: #af481d}
+input[type="range"] {--fill: var(--green); --empty: #dae7e4; appearance: none; display: block; width: 100%; height: 5px; border-radius: 5px; padding: 0; margin: 13px 0 20px; background: linear-gradient(to right,var(--fill) 0 var(--pos),var(--empty) var(--pos) 100%)}
+input[type="range"]::-webkit-slider-thumb {appearance: none; width: 16px; height: 16px; background: var(--fill); border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px var(--fill)}
+input[type="range"]::-moz-range-thumb {width: 14px; height: 14px; background: var(--fill); border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px var(--fill)}
+.switch {justify-content: flex-start; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 24px}
+.switch input {margin: 0; width: 18px; height: 18px; accent-color: var(--green)}
+hr {border: 0; border-top: 1px solid var(--rule); margin: 20px 0}
+.outline {width: 100%; background: #e4f6f0; color: #086052; border-color: #b4dcd0; margin: 6px 0 9px; padding: 10px 5px}
+.muted, #invalid,.mobile {font-size: 13px}
+#invalid {color: #993f0a; margin-bottom: 8px}
+.right {display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0,1fr)}
+.monitor {color: #f1ffff; background: linear-gradient(120deg,#103945,#0b2534 75%); border: none; padding-bottom: 15px}
+.readout,.values small,.legend {color: #c0d9de}
+.values {display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 16px 0 12px; padding: 13px 0; border-block: 1px solid #315260}
+.values small {font-size: 13px}
+.values strong {display: block; font-size: clamp(20px,2.1vw,28px); line-height: 1.32; letter-spacing: -.04em}
+#pv {color: var(--mint)}
+.visuals {display: grid; grid-template-columns: 30% 1fr; align-items: center; gap: 18px}
+.vessel, .graph {min-width: 0}
+#process {display: block; width: 100%; max-height: 252px; margin: auto}
+.legend {font-size: 12px; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end; padding-bottom: 5px}
+.legend b {font-weight: 500}
+.legend span {gap: 6px}
+.legend i {display: block; width: 20px; border-top: 3px solid var(--mint)}
+.legend .target {border-top: 2px dashed #e0edf1}
+.legend .ref {border-top: 2px dashed var(--peach)}
+#plot {display: block; width: 100%; height: 209px; cursor: crosshair; touch-action: pan-y; overflow: visible}
+.inspection {display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; margin-top: 9px; font: 12px/1.5 var(--mono); color: #a3e3d4}
+#baselineValue {color: var(--peach)}
+#terms {white-space: pre-wrap}
+.player {margin-top: 12px; border-top: 1px solid #375666; padding-top: 16px; gap: 12px}
+.player button {background: var(--mint); color: var(--ink); border: 0; min-width: 87px}
+.player select {background: #1f4453; border-color: #486977; color: #e0f5f8; padding: 7px 6px}
+#seek {--fill: var(--mint); --empty: #466b76; flex: 1; margin: 12px 7px; height: 6px}
+#time {min-width: 71px; text-align: right; font: 14px var(--mono)}
+.events {justify-content: flex-start; gap: 17px; flex-wrap: wrap; margin-top: 7px}
+.events button {background: transparent; font-weight: 500; border: 0; min-height: 29px; font-size: 13px; color: #b9d9df; padding: 0}
+.events button:hover {text-decoration: underline}
+#loadAt {color: #ffc38d}
+.stats {padding-top: 17px; padding-bottom: 16px}
+#finding {margin-top: 8px; font-size: 14px; line-height: 1.6}
+#finding.alert {color: #a23e0a}
+.matrix {margin: 12px 0 9px}
+table {width: 100%; border-collapse: collapse; text-align: right; font-size: 14px}
+th,td {padding: 7px 9px; border-bottom: 1px solid var(--rule)}
+th:first-child {text-align: left}
+thead th {font-size: 12px; font-weight: 600; color: var(--muted); background: #f3f7f7}
+#rowA {color: var(--green); font-weight: 680}
+td {font-family: var(--mono)}
+summary {cursor: pointer; font-size: 14px; font-weight: 650; color: var(--green)}
+details {margin-top: 12px}
+#explain p {font-size: 13px; margin-top: 10px; color: var(--muted)}
+.mobile {display: none}
+footer {font-size: 13px; padding: 18px 0 27px}
+footer a {white-space: nowrap}
+@media(max-width: 1040px) {
+  .layout {grid-template-columns: 263px minmax(0,1fr); gap: 12px}
+  .box,.monitor {padding: 17px}
+  .visuals {gap: 6px}
+  .keyline {font-size: 13px}
+  .keyline input {width: 63px}
+  .legend {column-gap: 10px}
+  th,td {padding-inline: 6px}
+}
+@media(max-width: 860px) {
+  .layout {grid-template-columns: minmax(0,1fr)}
+  .right {grid-row: 1; gap: 12px}
+  .wrap {width: min(94%,730px)}
+  #gains,#scenario {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px}
+  #scenario {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .mobile {display: block; text-align: center; padding: 5px}
+  .knob {margin-bottom: 3px}
+  .switch,.tabs {margin: 10px 0}
+  .intro {padding: 18px 0}
+  .keyline input {font-size: 16px}
+}
+@media(max-width: 610px) {
+  .wrap {width: 95%}
+  .bar,.intro {padding: 12px 4px}
+  .brand {font-size: 21px; gap: 7px}
+  .brand svg {width: 34px; height: 34px}
+  .brand small {display: none}
+  nav {gap: 5px}
+  h2 {font-size: 16px}
+  button,select {font-size: 13px; padding: 6px 10px}
+  .intro {gap: 11px}
+  #intro {font-size: 13px}
+  .scenarios {width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr}
+  .scenarios button {font-size: 12px; padding: 5px 2px; height: 100%}
+  .box,.monitor {padding: 15px 13px; border-radius: 14px}
+  .visuals {display: flex; flex-direction: column; gap: 0}
+  #process {height: 158px; width: auto}
+  .graph {width: 100%}
+  .legend {justify-content: center; gap: 10px; font-size: 11px; padding: 5px 0}
+  .legend i {width: 14px}
+  .readout,.values small {font-size: 11px}
+  .values {margin: 9px 0 2px; padding: 8px 0; gap: 4px}
+  .values strong {font-size: clamp(16px,4.7vw,22px)}
+  #plot {height: 169px}
+  .inspection {font-size: 11px}
+  .player {gap: 6px; margin-top: 7px; padding-top: 10px}
+  .player button {min-width: 72px; padding: 7px}
+  #time {min-width: 57px; font-size: 12px}
+  .events {gap: 5px 13px; justify-content: center}
+  .events button,.link {font-size: 12px}
+  #gains,#scenario {display: block}
+  .keyline {font-size: 15px}
+  .keyline input {width: 76px}
+  .matrix {margin-top: 8px}
+  th,td {padding: 8px 3px; font-size: 12px}
+  thead th {font-size: 11px}
+  .muted {font-size: 12px}
+}
+@media(max-width: 360px) {
+  .solid svg {display: none}
+  .events {gap: 4px 8px}
+  th,td {padding-inline: 1px; font-size: 11px}
+  .brand {font-size: 18px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#103944"/><path d="M8 12v14a4 4 0 004 4h16a4 4 0 004-4V12" fill="none" stroke="#f2fffa" stroke-width="2.6" stroke-linecap="round"/><path d="M12 19c5-7 11 6 16-2v9H12Z" fill="#58e6bf"/><circle cx="24" cy="11" r="2.5" fill="#ffb669"/></svg>
+    TankLab <small id="version"></small>
+  </div>
+  <nav><button id="lang" lang="en">English</button>
+  <button class="solid" id="export">
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+    <span data-i="export">导出 CSV</span>
+  </button></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <div><h1 data-i="title">水箱液位控制</h1><p id="intro"></p></div>
+    <div class="scenarios" role="group" aria-label="Preset / 场景">
+      <button data-scene="load" data-i="load">出水扰动</button>
+      <button data-scene="windup" data-i="windup">积分饱和</button>
+      <button data-scene="limit" data-i="limit">泵能力不足</button>
+    </div>
+  </div>
+  <noscript><p>请启用 JavaScript 后打开此文件。 Enable JavaScript to run the simulator.</p></noscript>
+  <div class="layout">
+    <aside class="box controls" id="controls">
+      <div class="row"><h2 data-i="settings">控制参数</h2><button class="link" id="reset" data-i="reset">恢复默认</button></div>
+      <div class="tabs" role="group" aria-label="Controller / 控制器">
+        <button data-mode="P">P</button><button data-mode="PI">PI</button><button data-mode="PID">PID</button>
+      </div>
+      <div id="gains"></div>
+      <label class="switch"><input id="clamp" type="checkbox" checked><span data-i="clamp">抗积分饱和</span></label>
+      <hr>
+      <h2 data-i="process">工况</h2>
+      <div id="scenario"></div>
+      <p id="invalid" role="alert" hidden></p>
+      <button id="pin" class="outline" data-i="pin">将当前参数设为对照</button>
+      <p class="muted" id="refHint"></p>
+      <a href="#monitor" class="mobile" data-i="back">返回响应曲线 ↑</a>
+    </aside>
+
+    <div class="right">
+      <section class="monitor" id="monitor">
+        <div class="row"><h2 data-i="live">过程回放</h2><span class="readout">TK-101 &nbsp; / &nbsp; 100 L &nbsp; · &nbsp; Δt 0.1 s</span></div>
+        <div class="values">
+          <div><small data-i="level">实际液位</small><strong id="pv"></strong></div>
+          <div><small data-i="sp">设定值</small><strong id="sp"></strong></div>
+          <div><small data-i="cmd">泵指令</small><strong id="command"></strong></div>
+          <div><small data-i="deviation">偏差</small><strong id="err"></strong></div>
+        </div>
+        <div class="visuals">
+          <div class="vessel">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 282" id="process" role="img" aria-label="Tank with inlet pump and gravity drain / 进水泵、水箱与重力出水口">
+  <defs>
+    <linearGradient id="steel"><stop stop-color="#487785"/><stop offset=".15" stop-color="#a7d0d4"/><stop offset=".4" stop-color="#567e8b"/><stop offset=".85" stop-color="#275565"/><stop offset="1" stop-color="#71939d"/></linearGradient>
+    <linearGradient id="fluid" x2="0" y2="1"><stop stop-color="#3ddbbf"/><stop offset="1" stop-color="#087e8e"/></linearGradient>
+    <linearGradient id="glass"><stop stop-color="#dfffff" stop-opacity=".06"/><stop offset=".16" stop-color="#e3ffff" stop-opacity=".22"/><stop offset=".19" stop-color="#c3efff" stop-opacity=".06"/><stop offset=".78" stop-color="#08273a" stop-opacity=".1"/><stop offset="1" stop-color="#082237" stop-opacity=".34"/></linearGradient>
+    <clipPath id="interior"><path d="M76 69H210V213a67 10 0 0 1-134 0Z"/></clipPath>
+  </defs>
+  <ellipse cx="144" cy="241" rx="89" ry="8" fill="#061d28" opacity=".68"/>
+  <path d="M89 207v29h14v-28m80 0v28h14v-28" fill="url(#steel)"/>
+  <path d="M12 38H99q11 0 11 11v26M210 201H260q11 0 11 11v22" fill="none" stroke="#416675" stroke-width="12"/>
+  <path d="M12 35H99q14 0 14 14v21M210 198H260q14 0 14 14v22" fill="none" stroke="#95b8c0" stroke-width="2"/>
+  <path class="flow" id="flowIn" d="M12 38H99q11 0 11 11v26" fill="none" stroke="#73f5d1" stroke-width="3" stroke-dasharray="5 8"/>
+  <path class="flow" id="flowOut" d="M210 201H260q11 0 11 11v22" fill="none" stroke="#80d5ed" stroke-width="3" stroke-dasharray="5 8"/>
+  <path d="M29 58L39 38h14l10 20Z" fill="#6e9aa7"/>
+  <circle cx="46" cy="38" r="17" fill="#133945" stroke="#95c2c6" stroke-width="2.5"/>
+  <path d="M39 29L56 38 39 47Z" fill="#64edc4"/>
+  <path d="M74 68a69 11 0 0 1 138 0v145a69 11 0 0 1-138 0Z" fill="#143e4c" stroke="#719ea9" stroke-width="1.5"/>
+  <g clip-path="url(#interior)">
+    <path id="stream" d="M110 68V213" stroke="#54d9d1" stroke-width="5" opacity=".65"/>
+    <rect id="water" x="76" y="120" width="134" height="160" fill="url(#fluid)"/>
+    <ellipse id="surface" cx="143" cy="120" rx="67" ry="8" fill="#61eace" stroke="#b4fff3" stroke-width="1"/>
+    <path fill="url(#glass)" d="M76 66h134v166H76Z"/>
+  </g>
+  <path d="M74 205c0 15 138 15 138 0v7c0 15-138 15-138 0Z" fill="url(#steel)"/>
+  <ellipse cx="143" cy="68" rx="69" ry="11" fill="#789ca3" stroke="#c1d9dc" stroke-width="1.5"/>
+  <ellipse cx="143" cy="68" rx="63" ry="8" fill="#39606b"/>
+  <path d="M104 48h12v18h-12Z" fill="url(#steel)"/>
+  <rect x="99" y="58" width="22" height="6" rx="2" fill="url(#steel)"/>
+  <path d="M230 192l22 18v-18l-22 18Z" fill="#fab46a" stroke="#ffe0b3" stroke-width="1.5"/>
+  <path d="M241 201V182m-8 0h16" fill="none" stroke="#ffbe7d" stroke-width="3" stroke-linecap="round"/>
+  <rect x="189" y="79" width="11" height="126" rx="4" fill="#092b38" opacity=".72"/>
+  <path d="M192 83h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5m-3 12h3m-5 12h5" stroke="#e3f7f6" stroke-width="1.5"/>
+  <g id="spMarker">
+    <path d="M63 0H216" stroke="#fff4ce" stroke-dasharray="5 4" stroke-width="1.7"/>
+    <path d="M67 0L55 -6V6Z" fill="#fff4ce"/>
+    <text x="49" y="5" text-anchor="end" font-family="monospace" font-size="13" fill="#fff4ce">SP</text>
+  </g>
+  <g fill="#ceeaed" font-family="Arial,sans-serif" font-weight="600" font-size="14">
+    <text id="inflow" x="135" y="41"/>
+    <text id="drain" x="277" y="262" text-anchor="end"/>
+  </g>
+</svg>
+
+          </div>
+          <div class="graph">
+            <div class="legend">
+              <span><i></i><b id="activeLabel"></b></span>
+              <span><i class="ref"></i><b id="refLabel"></b></span>
+              <span><i class="target"></i><b data-i="sp">设定值</b></span>
+            </div>
+            <svg id="plot" role="img" aria-label="Level vs. time / 液位与时间"></svg>
+          </div>
+        </div>
+        <div class="inspection"><span id="baselineValue"></span><span id="terms"></span></div>
+        <div class="player">
+          <button id="play"><span id="playIcon"></span><span id="playLabel"></span></button>
+          <select id="speed" aria-label="Playback speed / 回放倍速">
+            <option value="1">1×</option><option value="5">5×</option><option value="10" selected>10×</option><option value="20">20×</option>
+          </select>
+          <input aria-label="Time in seconds / 时间（秒）" id="seek" type="range" min="0" max="1800" value="980" step="1">
+          <output id="time" for="seek"></output>
+        </div>
+        <div class="events"><button data-tick="0" data-i="start">回到起点</button><button data-tick="50" data-i="step">5 s 调整设定值</button><button data-tick="900" id="loadAt">90 s 出水扰动</button></div>
+      </section>
+      <a class="mobile" href="#controls" data-i="tune">调整参数 ↓</a>
+      <section class="box stats">
+        <div class="row"><h2 data-i="compare">整段表现</h2>
+          <button class="link" id="clear" data-i="clear">恢复 P 对照</button>
+        </div>
+        <p id="finding" aria-live="polite"></p>
+        <div class="matrix">
+          <table>
+            <thead><tr><th data-i="period">0–180 s</th><th data-i="over">超调</th><th data-i="recovery">恢复时间</th><th data-i="late">末段偏差</th><th>IAE</th></tr></thead>
+            <tbody><tr id="rowA"></tr><tr id="rowB"></tr></tbody>
+          </table>
+        </div>
+        <p class="muted" data-i="units"></p>
+        <details id="more"><summary data-i="details">计算方法与假设</summary>
+          <div id="explain"></div>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="wrap"><span data-i="scope">软件仿真，不连接实际设备。</span><a href="https://github.com/rickcheng600-droid/rickcheng600-droid/tree/main/tanklab" target="_blank" rel="noopener">GitHub ↗</a></footer>
+<script>// TankLab · a deterministic simulation, with no device, network or timer access.
+'use strict';
+
+const TankLab = (() => {
+  const version = '0.1.0';
+  const plant = Object.freeze({
+    capacityL: 100, maxInLps: 5, drainLps: 3, pumpLagS: 1.8, filterS: 0.6,
+    initialPct: 30, stepS: 5, loadS: 90, endS: 180, dt: 0.1, bandPP: 1
+  });
+  const defaults = Object.freeze({
+    mode: 'PID', kp: 4, ki: 0.35, kd: 3, clamp: true, target: 65, extra: 60
+  });
+  const bounds = Object.freeze({
+    kp: [0, 12], ki: [0, 2], kd: [0, 15], target: [40, 90], extra: [0, 140]
+  });
+  const clip = (value, max) => Math.max(0, Math.min(max, value));
+
+  function settings(partial = {}) {
+    const cfg = {...defaults, ...partial};
+    for (const key of Object.keys(cfg)) {
+      if (!Object.hasOwn(defaults, key)) throw new TypeError('Unknown setting ' + key);
+    }
+    if (!['P', 'PI', 'PID'].includes(cfg.mode)) throw new TypeError('Use P, PI or PID');
+    if (typeof cfg.clamp !== 'boolean') throw new TypeError('clamp must be boolean');
+    for (const [key, [min, max]] of Object.entries(bounds)) {
+      if (!Number.isFinite(cfg[key]) || cfg[key] < min || cfg[key] > max) {
+        throw new RangeError(key + ' must be between ' + min + ' and ' + max);
+      }
+    }
+    return cfg;
+  }
+
+  function drain(level, extra = 0) {
+    return plant.drainLps * (1 + extra / 100) * Math.sqrt(level / 100);
+  }
+
+  // All telemetry is sampled BEFORE advancing the plant by one interval.
+  // The finer step option is for numerical convergence checks.
+  function run(options = {}, dt = plant.dt) {
+    const cfg = settings(options);
+    if (![0.1, 0.05, 0.025].includes(dt)) throw new RangeError('Unsupported time step');
+    const {mode, target, extra, kp, ki, kd, clamp} = cfg;
+    const {capacityL, maxInLps, initialPct, pumpLagS, filterS, stepS, loadS, endS} = plant;
+    const ticks = Math.round(1 / dt);
+    let level = initialPct, previous = level, inlet = drain(initialPct);
+    const bias = inlet / maxInLps * 100;
+    let integral = 0, slope = 0;
+    const rows = [];
+    for (let i = 0; i <= endS * ticks; i++) {
+      const t = i / ticks;
+      const sp = t < stepS ? initialPct : target;
+      const error = sp - level;
+      // Differentiate the measured level, avoiding a derivative kick on setpoint changes.
+      slope += dt / (filterS + dt) * ((level - previous) / dt - slope);
+      const p = kp * error;
+      const d = mode === 'PID' && kd > 0 ? -kd * slope : 0;
+      const raw = bias + p + integral + d;
+      const command = clip(raw, 100);
+      // A dry tank cannot discharge more than its inventory plus incoming water.
+      const demand = drain(level, t >= loadS ? extra : 0);
+      const outflow = Math.min(demand, inlet + capacityL * level / (100 * dt));
+      const blocked = (raw >= 100 && error > 0) || (raw <= 0 && error < 0);
+      const held = mode !== 'P' && ki > 0 && clamp && blocked;
+      const nextL = capacityL * level / 100 + (inlet - outflow) * dt;
+      const spillL = i === endS * ticks ? 0 : Math.max(0, nextL - capacityL);
+      rows.push({t, sp, level, error, command, inlet, outflow, p, integral, d, held, spillL});
+      if (i === endS * ticks) break;
+      if (mode !== 'P' && !held) integral += ki * error * dt;
+      previous = level;
+      level = 100 * clip(nextL, capacityL) / capacityL;
+      inlet += dt / pumpLagS * (maxInLps * command / 100 - inlet);
+    }
+    const requiredLps = drain(target, extra);
+    return {cfg, dt, bias, requiredLps, feasible: requiredLps <= maxInLps,
+      rows, metrics: measure(rows, dt, cfg)};
+  }
+
+  function measure(rows, dt, cfg) {
+    const {stepS, loadS, endS, bandPP} = plant;
+    let overshootPP = 0, lastOutside = -1, lateError = 0, iae = 0, spillL = 0;
+    let limitedS = 0;
+    for (const r of rows) {
+      if (r.t >= stepS && r.t < loadS) overshootPP = Math.max(overshootPP, r.level - cfg.target);
+      if (r.t >= loadS && Math.abs(r.error) > bandPP) lastOutside = r.t;
+      if (r.t >= endS - 10 && r.t < endS) lateError += r.error * dt / 10;
+      spillL += r.spillL;
+      if (r.t < endS) {
+        iae += Math.abs(r.error) * dt;
+        if (r.command === 100 || r.command === 0) limitedS += dt;
+      }
+    }
+    const entry = lastOutside < 0 ? loadS : lastOutside + dt;
+    const recoveryS = cfg.extra === 0 || entry > endS - 5 ? null :
+      Math.round((entry - loadS) / dt) * dt;
+    return {overshootPP, recoveryS, lateError, iae, limitedS, spillL};
+  }
+
+  function compare(options = {}, reference) {
+    const active = run(options);
+    const {kp, target, extra} = active.cfg;
+    // Always hold the physical scenario fixed when comparing two controllers.
+    const baseline = run({...(reference || {mode: 'P', kp}), target, extra});
+    return {active, baseline};
+  }
+
+  function csv(pair) {
+    const fields = ['time_s','target_pct','level_pct','error_pp','pump_pct','inlet_L_s',
+      'outlet_L_s','P_pp','I_pp','D_pp','integrator_held','spill_L','reference_level_pct',
+      'reference_pump_pct','mode','kp','ki','kd','clamp','target_after_step_pct','extra_drain_pct',
+      'reference_mode','reference_kp','reference_ki','reference_kd','reference_clamp'];
+    const {active, baseline} = pair;
+    const tuning = c => [c.mode, c.kp, c.ki, c.kd, +c.clamp];
+    const cfg = [...tuning(active.cfg), active.cfg.target, active.cfg.extra, ...tuning(baseline.cfg)];
+    const rows = active.rows.map((r, i) => {
+      const ref = baseline.rows[i];
+      const values = [r.t, r.sp, r.level, r.error, r.command, r.inlet, r.outflow, r.p,
+        r.integral, r.d, +r.held, r.spillL, ref.level, ref.command];
+      return [...values.map(n => +n.toFixed(6)), ...cfg].join(',');
+    });
+    return [fields.join(','), ...rows, ''].join('\r\n');
+  }
+
+  return Object.freeze({version, plant, defaults, bounds, settings, drain, run, compare, csv});
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = TankLab;
+</script>
+<script>'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const put = (id, text) => { $(id).textContent = text; };
+  const fmt = (value, digits = 1) => (Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits);
+  const pct = value => fmt(value) + '%';
+  const {plant, defaults, bounds} = TankLab;
+  const presets = {
+    load: {active: {}, reference: null, tick: 980},
+    windup: {active: {}, reference: {...defaults, clamp: false}, tick: 280},
+    limit: {active: {target: 85, extra: 140}, reference: null, tick: 1550}
+  };
+  const words = {
+    title: ['水箱液位控制', 'Tank level control'],
+    export: ['导出 CSV', 'Export CSV'],
+    load: ['出水扰动', 'Load step'], windup: ['积分饱和', 'Windup'], limit: ['泵能力不足', 'Pump limit'],
+    settings: ['控制参数', 'Controller'], reset: ['恢复默认', 'Reset'],
+    kp: ['比例', 'Proportional'], ki: ['积分', 'Integral'], kd: ['微分', 'Derivative'],
+    target: ['目标液位', 'Target level'], extra: ['出水系数增幅', 'Drain increase'],
+    clamp: ['抗积分饱和', 'Anti-windup'], process: ['工况', 'Process'],
+    pin: ['将当前参数设为对照', 'Save tuning as reference'],
+    clear: ['恢复 P 对照', 'Restore P reference'],
+    live: ['过程回放', 'Process replay'], level: ['实际液位', 'Level'], sp: ['设定值', 'Setpoint'],
+    cmd: ['泵指令', 'Pump'], deviation: ['偏差', 'Error'],
+    start: ['回到起点', 'Start'], step: ['5 s 调整设定值', '5 s · Setpoint'],
+    play: ['播放', 'Play'], pause: ['暂停', 'Pause'], replay: ['重播', 'Replay'],
+    compare: ['全程指标对比', 'Run comparison'], period: ['0–180 s', '0–180 s'],
+    over: ['超调', 'Overshoot'], recovery: ['恢复时间', 'Recovery'], late: ['末段偏差', 'Late error'],
+    units: ['超调及偏差用百分点 (pp)，恢复时间用秒，IAE 用 pp·s。横线表示未恢复或无扰动。',
+      'Overshoot and error in pp, recovery in seconds, IAE in pp·s. A dash means no recovery or no load step.'],
+    details: ['指标定义与模型假设', 'Metrics and assumptions'],
+    scope: ['仅供仿真学习，不连接实际设备。', 'Offline simulation only. No hardware connection.'],
+    tune: ['调整参数 ↓', 'Tune the controller ↓'], back: ['返回响应曲线 ↑', 'Back to the plot ↑']
+  };
+  let zh = /^zh/i.test(navigator.language);
+  const say = (cn, en) => zh ? cn : en;
+  const tr = key => words[key][zh ? 0 : 1];
+  let cfg, ref, pair, tick, frame = null, scene;
+  const max = Math.round(plant.endS / plant.dt);
+  const fields = {};
+  const units = {kp: 'Kp', ki: 'Ki /s', kd: 'Kd s', target: '%', extra: '%'};
+  const steps = {kp: 0.1, ki: 0.01, kd: 0.1, target: 1, extra: 1};
+
+  function fill(el) {
+    const fraction = (el.valueAsNumber - Number(el.min)) / (el.max - el.min);
+    el.style.setProperty('--pos', 100 * fraction + '%');
+  }
+
+  for (const [key, [min, upper]] of Object.entries(bounds)) {
+    const box = document.createElement('div');
+    box.className = 'knob';
+    const common = 'min="' + min + '" max="' + upper + '" step="' + steps[key] + '"';
+    box.innerHTML = '<div class="keyline"><label for="' + key + '" id="label-' + key +
+      '"><span data-i="' + key + '"></span> <small>' + units[key] + '</small></label>' +
+      '<input id="' + key + '" type="number" inputmode="decimal" required ' + common + '></div>' +
+      '<input id="slider-' + key + '" type="range" aria-labelledby="label-' + key + '" ' + common + '>';
+    $(key === 'target' || key === 'extra' ? 'scenario' : 'gains').append(box);
+    const num = $(key), range = $('slider-' + key);
+    fields[key] = {box, num, range};
+    function change(source) {
+      stop();
+      scene = '';
+      if (source.validity.valid) {
+        cfg[key] = source.valueAsNumber;
+        if (source === num) range.value = num.value;
+        else num.value = range.value;
+        fill(range);
+      }
+      simulate();
+    }
+    num.addEventListener('input', () => change(num));
+    range.addEventListener('input', () => change(range));
+    num.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { num.value = cfg[key]; simulate(); }
+    });
+  }
+
+  // Geometry and hit testing share scales measured in CSS pixels.
+  let coords;
+  function chart() {
+    const svg = $('plot');
+    const w = svg.clientWidth, h = svg.clientHeight;
+    if (!w || !h) return;
+    const narrow = w < 430;
+    const left = narrow ? 33 : 38, right = w - 17, top = 23, bottom = h - 24;
+    const x = time => left + time / plant.endS * (right - left);
+    const y = level => bottom - level / 100 * (bottom - top);
+    coords = {x, y, top, bottom, left, right};
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    const parts = ['<g font-family="Arial,sans-serif" font-size="' + (narrow ? 10 : 11) + '" fill="#bdd4db">'];
+    const label = (a,b,txt,anchor = 'middle',fill = '#bdd4db') =>
+      parts.push('<text x="' + a + '" y="' + b + '" text-anchor="' + anchor + '" fill="' + fill + '">' + txt + '</text>');
+    const path = (d, color, width = 1, dash = '') =>
+      parts.push('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width +
+        '" stroke-linejoin="round" stroke-dasharray="' + (dash || 'none') + '"/>');
+    for (const v of [0,25,50,75,100]) {
+      label(left - 6, y(v) + 4, v + '%', 'end');
+      path('M' + left + ' ' + y(v) + 'H' + right, '#284c59');
+    }
+    for (let t = 0; t <= plant.endS; t += narrow ? 45 : 30) {
+      path('M' + x(t) + ' ' + top + 'V' + bottom, '#264553');
+      label(x(t), h - 5, t + ' s');
+    }
+    const a = x(plant.stepS), b = x(plant.loadS);
+    label(a, 12, say('设定值', 'Setpoint'), 'start');
+    path('M' + a + ' ' + top + 'V' + bottom, '#587985', 1, '3 4');
+    if (cfg.extra) {
+      label(b, 12, say('出水系数 +', 'Drain +') + cfg.extra + '%', 'middle', '#ffce9b');
+      path('M' + b + ' ' + (top - 6) + 'V' + bottom, '#ba8755', 1, '3 4');
+    }
+    path('M' + left + ' ' + y(plant.initialPct) + 'H' + a + 'V' + y(cfg.target) + 'H' + right, '#ecf7fa', 1.4, '6 4');
+    for (const [run, color, stroke, dash] of [[pair.baseline, '#ffb377', 2.1, '6 4'], [pair.active, '#67ebc3', 2.6, '']]) {
+      const d = run.rows.map((r, j) => (j ? 'L' : 'M') + x(r.t).toFixed(2) + ' ' + y(r.level).toFixed(2)).join('');
+      path(d, color, stroke, dash);
+    }
+    parts.push('<line id="cursor" y1="' + top + '" y2="' + bottom + '" stroke="#f2ffff" opacity=".7"/>' +
+      '<circle id="refDot" r="4" fill="#ffb377" stroke="#0e2936" stroke-width="2"/>' +
+      '<circle id="marker" r="5" fill="#67ebc3" stroke="#0e2936" stroke-width="2"/></g>');
+    svg.innerHTML = parts.join('');
+    cursor();
+  }
+
+  function cursor() {
+    if (!coords) return;
+    const {x, y} = coords;
+    const row = pair.active.rows[tick], comparison = pair.baseline.rows[tick];
+    const at = x(row.t);
+    for (const key of ['x1','x2']) $('cursor').setAttribute(key, at);
+    for (const [id, r] of [['marker',row],['refDot',comparison]]) {
+      $(id).setAttribute('cx', at);
+      $(id).setAttribute('cy', y(r.level));
+    }
+  }
+
+  function show() {
+    const r = pair.active.rows[tick];
+    put('pv', pct(r.level));
+    put('sp', pct(r.sp));
+    put('command', pct(r.command));
+    put('err', fmt(r.error) + ' pp');
+    put('baselineValue', say('B 液位 ', 'Level B ') + pct(pair.baseline.rows[tick].level));
+    const held = r.held ? say(' (暂停)', ' (held)') : '';
+    put('terms', 'A · P ' + fmt(r.p) + '   I ' + fmt(r.integral) + held + '   D ' + fmt(r.d) + ' pp');
+    put('inflow', 'IN  ' + fmt(r.inlet,2) + ' L/s');
+    put('drain', 'OUT  ' + fmt(r.outflow,2) + ' L/s');
+    const y = level => 203 - 1.2 * level;
+    $('water').setAttribute('y', y(r.level));
+    $('surface').setAttribute('cy', y(r.level));
+    $('spMarker').setAttribute('transform', 'translate(0 ' + y(r.sp) + ')');
+    $('stream').setAttribute('d', 'M110 70V' + y(r.level));
+    $('stream').setAttribute('stroke-width', Math.max(0, r.inlet * 1.5));
+    $('flowIn').setAttribute('stroke-dashoffset', -r.t * 8);
+    $('flowOut').setAttribute('stroke-dashoffset', -r.t * 8);
+    $('flowIn').setAttribute('opacity', r.inlet < 0.01 ? 0 : 1);
+    $('flowOut').setAttribute('opacity', r.outflow < 0.01 ? 0 : 1);
+    $('seek').value = tick;
+    $('seek').setAttribute('aria-valuetext', r.t + ' s');
+    fill($('seek'));
+    put('time', fmt(r.t) + ' s');
+    put('playIcon', frame === null ? '▶' : 'Ⅱ');
+    put('playLabel', tr(frame !== null ? 'pause' : tick === max ? 'replay' : 'play'));
+    cursor();
+  }
+
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    if (pair) show();
+  }
+
+  function seek(index) {
+    stop();
+    tick = Math.max(0, Math.min(max, Math.round(index)));
+    show();
+  }
+
+  $('play').onclick = () => {
+    if (frame !== null) return stop();
+    if (tick === max) tick = 0;
+    let last = performance.now(), position = tick;
+    function advance(now) {
+      position += Math.max(0, now - last) * Number($('speed').value) / (1000 * plant.dt);
+      last = now;
+      tick = Math.min(max, Math.floor(position));
+      frame = tick === max ? null : requestAnimationFrame(advance);
+      show();
+    }
+    frame = requestAnimationFrame(advance);
+    show();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  $('seek').oninput = e => seek(e.target.valueAsNumber);
+  all('[data-tick]').forEach(e => e.onclick = () => seek(Number(e.dataset.tick)));
+  function point(event) {
+    const pos = event.clientX - $('plot').getBoundingClientRect().left;
+    seek((pos - coords.left) / (coords.right - coords.left) * max);
+  }
+  $('plot').onpointerdown = e => { $('plot').setPointerCapture(e.pointerId); point(e); };
+  $('plot').onpointermove = e => { if ($('plot').hasPointerCapture(e.pointerId)) point(e); };
+  new ResizeObserver(() => { if (pair) chart(); }).observe($('plot'));
+
+  function describe() {
+    const {active, baseline} = pair;
+    for (const [id, name, run] of [['rowA','A',active],['rowB','B',baseline]]) {
+      const {overshootPP, recoveryS, lateError, iae} = run.metrics;
+      const row = $(id);
+      row.replaceChildren();
+      [name + ' · ' + run.cfg.mode, fmt(overshootPP, 2), recoveryS === null ? '—' : fmt(recoveryS),
+        fmt(lateError, 2), fmt(iae, 0)].forEach((v, i) => {
+        const cell = document.createElement(i ? 'td' : 'th');
+        if (!i) cell.scope = 'row';
+        cell.textContent = v;
+        row.append(cell);
+      });
+    }
+    put('activeLabel', 'A · ' + cfg.mode);
+    put('refLabel', 'B · ' + baseline.cfg.mode);
+    const result = active.metrics;
+    const fixed = ref ? ['Kp ' + ref.kp, ref.mode !== 'P' && 'Ki ' + ref.ki,
+      ref.mode === 'PID' && 'Kd ' + ref.kd, ref.mode !== 'P' && (ref.clamp ?
+        say('抗饱和开', 'clamp on') : say('抗饱和关', 'clamp off'))].filter(Boolean).join(' · ') : '';
+    put('refHint', ref ? 'B · ' + ref.mode + ' · ' + fixed :
+      say('对照 B 使用相同 Kp 的纯比例控制。两组始终共用工况。',
+        'B uses proportional control with the same Kp. Both runs share the same process conditions.'));
+    $('clear').hidden = !ref;
+    let line;
+    if (!active.feasible) {
+      const need = fmt(active.requiredLps,2);
+      line = say('维持目标液位需要 ' + need + ' L/s，超过泵的 5 L/s 上限。单靠调参无法消除偏差。',
+        'The target needs ' + need + ' L/s after the load step. The pump can supply only 5 L/s. Tuning alone cannot close the gap.');
+    } else if (scene === 'windup') {
+      line = say('两组 PID 参数相同。A 在泵饱和时有条件地暂停积分，B 继续积分。比较第 28 秒的两条曲线。',
+        'Both runs use the same PID gains. A pauses integration when it would drive the pump further into saturation. B keeps integrating. Compare the curves at 28 s.');
+    } else if (scene === 'load') {
+      line = say('第 90 秒出水系数提高 60%。A 在 ' + fmt(result.recoveryS) + ' 秒后回到目标 ±1 个百分点内。B 的末段液位仍低于目标 ' + fmt(baseline.metrics.lateError,2) + ' 个百分点。',
+        'At 90 s the drain coefficient rises 60%. A recovers in ' + fmt(result.recoveryS) + ' s. B averages ' + fmt(baseline.metrics.lateError,2) + ' percentage points below target in the final 10 s.');
+    } else {
+      const limited = fmt(result.limitedS), spill = fmt(result.spillL,2);
+      line = say('A 的泵指令累计 ' + limited + ' 秒处在 0% 或 100%。溢流量为 ' + spill + ' L。',
+        'A spends ' + limited + ' s at the 0% or 100% pump limit. Simulated spill totals ' + spill + ' L.');
+    }
+    put('finding', line);
+    $('finding').className = !active.feasible ? 'alert' : '';
+    put('intro', say('第 5 秒将目标从 30% 调至 ' + cfg.target + '%，' +
+      (cfg.extra ? '第 90 秒将出水系数提高 ' + cfg.extra + '%。' : '出水系数保持不变。'),
+      'The target rises from 30% to ' + cfg.target + '% at 5 s. ' +
+      (cfg.extra ? 'The drain coefficient rises ' + cfg.extra + '% at 90 s.' : 'The drain coefficient stays constant.')));
+    put('loadAt', cfg.extra ? say('90 s 出水扰动', '90 s · Load step') : '90 s');
+  }
+
+  function simulate() {
+    for (const [key, field] of Object.entries(fields)) {
+      const off = (key === 'ki' && cfg.mode === 'P') || (key === 'kd' && cfg.mode !== 'PID');
+      field.box.classList.toggle('inactive', off);
+      field.range.disabled = field.num.disabled = off;
+      if (off) field.num.value = cfg[key];
+    }
+    $('clamp').disabled = cfg.mode === 'P' || !cfg.ki;
+    const bad = Object.keys(fields).find(k => !fields[k].num.validity.valid);
+    $('invalid').hidden = !bad;
+    $('export').disabled = $('pin').disabled = Boolean(bad);
+    if (bad) {
+      const limits = bounds[bad].join('–');
+      put('invalid', say(tr(bad) + ' 取值 ' + limits + '，步长 ' + steps[bad] + '。曲线使用上次有效值。',
+        tr(bad) + ' requires ' + limits + ' in steps of ' + steps[bad] + '. Plot uses the last valid value.'));
+    }
+    all('[data-mode]').forEach(e => e.setAttribute('aria-pressed', String(e.dataset.mode === cfg.mode)));
+    all('[data-scene]').forEach(e => e.setAttribute('aria-pressed', String(e.dataset.scene === scene)));
+    pair = TankLab.compare(cfg, ref);
+    describe();
+    chart();
+    show();
+  }
+
+  function choose(name) {
+    stop();
+    scene = name;
+    const params = presets[scene];
+    cfg = TankLab.settings(params.active);
+    ref = params.reference;
+    tick = params.tick;
+    for (const [key, f] of Object.entries(fields)) {
+      f.num.value = f.range.value = cfg[key];
+      fill(f.range);
+    }
+    $('clamp').checked = cfg.clamp;
+    simulate();
+  }
+  all('[data-scene]').forEach(e => e.onclick = () => choose(e.dataset.scene));
+  all('[data-mode]').forEach(e => e.onclick = () => {
+    stop(); scene = ''; cfg.mode = e.dataset.mode; simulate();
+  });
+  $('clamp').onchange = () => { stop(); scene = ''; cfg.clamp = $('clamp').checked; simulate(); };
+  $('pin').onclick = () => { stop(); scene = ''; ref = {...cfg}; simulate(); };
+  $('clear').onclick = () => { stop(); scene = ''; ref = null; simulate(); };
+  $('reset').onclick = () => { $('speed').value = '10'; choose('load'); };
+  $('export').onclick = () => {
+    const anchor = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([TankLab.csv(pair)], {type: 'text/csv;charset=utf-8'}));
+    anchor.href = url;
+    anchor.download = 'tanklab-' + cfg.mode + '-vs-' + pair.baseline.cfg.mode + '.csv';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+  function labels() {
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = 'TankLab · ' + tr('title');
+    $('lang').lang = zh ? 'en' : 'zh-CN';
+    put('lang', say('English', '中文'));
+    all('[data-i]').forEach(e => { e.textContent = tr(e.dataset.i); });
+    const notes = zh ? [
+      '选择预设会重置两组参数。拖动时间轴或点按曲线可逐点查看。图中实线为 A，橙色虚线为 B。播放速度只影响回放。',
+      '水箱横截面积恒定，总容积 100 L。进水泵最大流量为 5 L/s，响应时间常数 1.8 s。重力出水量为系数乘以液位比例的平方根。初始系数为 3 L/s。',
+      '控制器采用并联形式，测量值的变化率经过低通滤波后用于微分项。偏差等于设定值减实际液位。超调是扰动前高于新设定值的最大百分点数。',
+      '恢复时间从第 90 秒开始计时，液位进入目标 ±1 个百分点并持续到结束，且至少保持 5 秒。末段偏差取最后 10 秒的平均值，不能保证已经达到稳态。IAE 为全程偏差绝对值的时间积分。'
+    ] : [
+      'Presets replace both tunings. Drag the time slider or touch the plot to inspect a sample. A is solid and B is dashed orange. Speed affects replay only.',
+      'The constant-area tank holds 100 L. Maximum inlet flow is 5 L/s with a 1.8 s pump lag. Gravity drain flow is a coefficient times the square root of the fill fraction. The initial coefficient is 3 L/s.',
+      'The parallel controller filters the derivative of the measured level. Error is setpoint minus level. Overshoot is the maximum positive excursion above the new target before the load change.',
+      'Recovery starts at 90 s and ends upon entering ±1 percentage point through the end, with at least 5 s in band. Late error averages the final 10 s and may include transients. IAE integrates absolute error over the full run.'
+    ];
+    $('explain').replaceChildren(...notes.map(s => {
+      const p = document.createElement('p'); p.textContent = s; return p;
+    }));
+  }
+  $('lang').onclick = () => { zh = !zh; labels(); simulate(); };
+  put('version', 'v' + TankLab.version);
+  labels();
+  choose('load');
+})();
+</script>
+</body>
+</html>
