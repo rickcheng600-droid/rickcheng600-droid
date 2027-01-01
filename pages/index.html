@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Rick Cheng 的自动化实验室 · Explore PID level control and PLC pulse sampling in your browser.">
+<title>自动化实验室 · Rick’s Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230a3042'/%3E%3Cpath d='M5 23h6V12h7v11h7V12h6' fill='none' stroke='%236af3d4' stroke-width='3'/%3E%3C/svg%3E">
+<style>/* STYLES */</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="wave" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#092f41"/><path d="M5 23h6V12h7v11h7V12h6" stroke-linejoin="round" fill="none" stroke="#64f9d7" stroke-width="2.8"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.22c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.1-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.66-.31-5.46-1.34-5.46-5.94 0-1.31.47-2.39 1.24-3.23-.12-.3-.54-1.53.12-3.19 0 0 1.01-.33 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.56 3.3-1.23 3.3-1.23.66 1.66.24 2.89.12 3.19.77.84 1.24 1.92 1.24 3.23 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+<noscript>请启用 JavaScript 运行实验。 Enable JavaScript to run the labs.</noscript>
+<div id="home">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#wave"/></svg>Rick’s Lab</a>
+    <nav>
+      <a href="#labs" class="active" data-en="Experiments">实验项目</a>
+      <button data-open="guide" data-en="Quick start">使用指南</button>
+      <button data-open="about" data-en="About">关于</button>
+    </nav>
+    <div class="tools">
+      <a href="https://github.com/rickcheng600-droid/rickcheng600-droid" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon"><use href="#git"/></svg><span>GitHub</span></a>
+      <button id="language"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg><span lang="en">EN</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="art"><img alt="" class="ride"><canvas hidden></canvas></div>
+    <div class="headline">
+      <div class="eyebrow"><i></i> RICK CHENG &nbsp;/&nbsp; AUTOMATION</div>
+      <h1><span data-en="Automation Lab">自动化实验室</span><b>.</b></h1>
+      <p data-en="Tune a PID controller. Trace every PLC scan.">调节 PID 参数，观察液位响应，追踪 PLC 采样。</p>
+      <div class="features">
+        <span><svg class="icon" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span data-en="In-browser">浏览器运行</span></span>
+        <span><svg class="icon"><use href="#down"/></svg><span data-en="Offline">离线可用</span></span>
+        <span><svg class="icon" viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h8"/></svg><span data-en="CSV export">导出 CSV</span></span>
+      </div>
+    </div>
+    <button class="pause" aria-label="暂停动画"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="3"/></svg></button>
+  </section>
+  <section id="labs" aria-labelledby="listTitle">
+    <div class="section-title"><h2 id="listTitle" data-en="Experiments">实验项目</h2><div class="rule"></div><span>01 — 02</span></div>
+    <div class="cards">
+      <article>
+        <a class="visual tank" href="#tanklab" aria-label="TankLab"><!-- TANK --></a>
+        <div class="copy">
+          <h3>TankLab <span data-en="PID level control">PID 液位控制</span></h3>
+          <p data-en="Compare two controllers and see how anti-windup reduces overshoot.">对比两组控制器，观察抗积分饱和对超调的影响。</p>
+          <div class="actions">
+            <a class="start" href="#tanklab"><span data-en="Start lab">开始实验</span><svg class="icon"><use href="#go"/></svg></a>
+            <a download="TankLab.html" data-save="tanklab"><svg class="icon"><use href="#down"/></svg><span data-en="Offline HTML">下载离线版</span></a>
+            <a data-doc="tanklab" target="_blank" rel="noopener"><svg class="icon"><use href="#book"/></svg><span data-en="Docs">文档</span></a>
+          </div>
+        </div>
+      </article>
+      <article>
+        <a class="visual pulse" href="#pulsebench" aria-label="PulseBench"><!-- PULSE --></a>
+        <div class="copy">
+          <h3>PulseBench <span data-en="PLC pulse sampling">PLC 脉冲采样</span></h3>
+          <p data-en="Change the scan interval to find out why a PLC misses rising edges.">改变扫描周期，找出 PLC 漏检上升沿的原因。</p>
+          <div class="actions">
+            <a class="start" href="#pulsebench"><span data-en="Start lab">开始实验</span><svg class="icon"><use href="#go"/></svg></a>
+            <a download="pulsebench.html" data-save="pulsebench"><svg class="icon"><use href="#down"/></svg><span data-en="Offline HTML">下载离线版</span></a>
+            <a data-doc="pulsebench" target="_blank" rel="noopener"><svg class="icon"><use href="#book"/></svg><span data-en="Docs">文档</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>© Rick Cheng</span>
+  <span data-en="Software simulations only · No hardware connected">仅供仿真学习 · 不连接实际设备</span>
+  <button data-open="licenses" data-en="Licenses">许可证说明</button>
+</footer>
+</div>
+<section id="bench" hidden>
+  <div class="bench-bar">
+    <a href="#labs"><svg class="icon"><use href="#go"/></svg><span data-en="All experiments">返回实验室</span></a>
+    <button data-open="guide"><svg class="icon"><use href="#book"/></svg><span data-en="Quick start">使用指南</span></button>
+  </div>
+  <iframe title="Lab"></iframe>
+</section>
+<dialog aria-labelledby="modal-title">
+  <div class="dialog-head"><h2 id="modal-title"></h2><button class="close" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
+  <section id="guide">
+    <h3>TankLab</h3>
+    <p data-en="Choose Windup and inspect the traces at 28 s. With a 65% target, A reaches 67.06% and B reaches 78.39%. Compare the peak overshoot in the table below the plot.">选择「积分饱和」，观察第 28 秒。目标为 65%，A 组液位为 67.06%，B 组为 78.39%。在曲线下方的表格中对比两组的峰值超调。</p>
+    <h3>PulseBench</h3>
+    <p data-en="With the default components and zero offset, switch from 100 ms to 10 ms. Detected edges increase from 6 to 10. Try 80 ms, then change the first offset from 0% to 25%.">保持默认元件和零偏移，把扫描周期从 100 ms 切换到 10 ms，识别到的上升沿会从 6 个增加到 10 个。再选 80 ms，将首次采样偏移从 0% 调到 25%。</p>
+    <h3 data-en="Save your work">保存结果与离线运行</h3>
+    <p data-en="Export CSV before leaving a lab. Returning to the list resets the simulation. To run offline, save the HTML from the experiment card and open it in a browser.">离开实验前请导出 CSV，返回列表会重置参数。要离线使用，请在实验卡片上点「下载离线版」，用浏览器打开保存的 HTML。</p>
+  </section>
+  <section id="about">
+    <img class="ride" alt="Coastal Ride">
+    <p data-en="I’m Rick Cheng. I built these browser experiments to explore feedback control and digital timing. The models use teaching examples and have not been validated on physical equipment.">我是 Rick Cheng。我把反馈控制与数字电路时序做成了两组浏览器实验。模型采用教学参数，结果未经实物验证。</p>
+    <p data-en="In Coastal Ride, one pedal revolution takes 1.6 s. Each of the ten LEDs lights for 160 ms. Try matching that cycle in PulseBench.">在《海边骑行》中，脚踏每 1.6 秒转一圈，十盏灯依次点亮，每盏持续 160 ms。试试在 PulseBench 里配出相同的节拍。</p>
+    <a href="https://github.com/rickcheng600-droid" target="_blank" rel="noopener">@rickcheng600-droid ↗</a>
+  </section>
+  <section id="licenses">
+    <p data-en="Each MIT license applies only to its own directory. The profile, animations and site interface are outside both licenses.">两份 MIT 许可证分别仅适用于各自的项目目录，不包括个人主页、动画素材和本网站界面。</p>
+    <p><a href="https://github.com/rickcheng600-droid/rickcheng600-droid/blob/main/tanklab/LICENSE" target="_blank" rel="noopener">tanklab/ · MIT ↗</a></p>
+    <p><a href="https://github.com/rickcheng600-droid/rickcheng600-droid/blob/main/pulsebench/LICENSE" target="_blank" rel="noopener">pulsebench/ · MIT ↗</a></p>
+  </section>
+</dialog>
+<script>
+/* PAYLOAD */
+/* APP */
+</script>
+</body>
+</html>
